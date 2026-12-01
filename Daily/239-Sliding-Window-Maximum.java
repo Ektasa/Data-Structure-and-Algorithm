@@ -1,34 +1,33 @@
 class Solution {
-    public int[] maxSlidingWindow(int[] nums, int k) {
-       
-        int n=nums.length;
-       // k=k/n;
-        int[] ans=new int[n-k+1]; int l=0;
-        if(k==1) return nums;
-        if(n==0|| k==0)
-        {return new int[0];}
-
-        PriorityQueue<Integer> max=new PriorityQueue<>((o1,o2)->(o2-o1));
-       for(int i=0;i<n;i++)
-       {
-        int start=i-k;
-        if(start>=0)
-        {
-            max.remove(nums[start]);
-        }
-        max.offer(nums[i]);
-        if(max.size()==k)
-        {
-            ans[i-k+1]=max.peek();
-        }
-       }
-    //    {  int max=Integer.MIN_VALUE;
-    //     for(int j=i;j<i+k;j++)
-    //     {
-    //         max=Math.max(max,nums[j]);
-    //     }
-    //         ans[i]=max;
-    //    }
-       return ans;
-    }
+  public int[] maxSlidingWindow(int[] nums, int k) {
+  // assume nums is not null
+  if (nums.length == 0 || k == 0) {
+    return new int[0];
+  }
+  int n = nums.length;
+  int[] result = new int[n - k + 1]; // number of windows
+  
+  // left & right
+  int[] left = new int[n];
+  int[] right = new int[n];
+  left[0] = nums[0]; // init
+  right[n - 1] = nums[n - 1];
+  
+  for (int i = 1; i < n; ++i) {
+    // left
+    if (i % k == 0) left[i] = nums[i];
+    else            left[i] = Math.max(left[i - 1], nums[i]);
+    // right
+    int j = n - i - 1;
+    if (j % k == (k - 1)) right[j] = nums[j];
+    else                  right[j] = Math.max(right[j + 1], nums[j]);
+  }
+  
+  // dp
+  for (int i = 0, j = i + k - 1; j < n; ++i, ++j) {
+    result[i] = Math.max(right[i], left[j]);
+  }
+  
+  return result;
+}
 }
